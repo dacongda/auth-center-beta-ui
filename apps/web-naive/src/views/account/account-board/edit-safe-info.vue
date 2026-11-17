@@ -33,6 +33,7 @@ import {
 } from '#/api/core/webAuthn';
 import SendCode from '#/components/send-code.vue';
 import VerifyUserPanel from '#/components/verify-user-panel.vue';
+import { useAuthStore } from '#/store';
 
 defineOptions({ name: 'EditBasicInfo' });
 
@@ -111,15 +112,20 @@ const handleDisableMfa = async (verifyId: any) => {
     return;
   }
   try {
-    await disableMfaApi({
+    const result = await disableMfaApi({
       authType: curDisableMfa.value,
       cacheOptionId: verifyId,
       requestValue: 'h',
     });
 
-    emit('updateUserInfo');
     showVerifyModal.value = false;
     curDisableMfa.value = '';
+    if (result?.requireReLogin) {
+      message.success('MFA设置已修改，请重新登录');
+      await useAuthStore().logout(false);
+      return;
+    }
+    emit('updateUserInfo');
   } catch {
     message.error('删除失败');
     curDisableMfa.value = '';
@@ -137,9 +143,14 @@ const handleSafeSubmit = async (type: string) => {
 
   safeForm.type = type;
 
-  await updateUserSafeInfoApi(safeForm);
-  emit('updateUserInfo');
+  const result = await updateUserSafeInfoApi(safeForm);
   curModifyItem.value = '';
+  if (result?.requireReLogin) {
+    message.success('安全信息已修改，请重新登录');
+    await useAuthStore().logout(false);
+    return;
+  }
+  emit('updateUserInfo');
   message.success('修改成功');
 };
 
@@ -171,7 +182,9 @@ const resendCode = async (captchaInfo: any, captchaCode: string) => {
     destination:
       curModifyItem.value === 'Email' ? safeForm.email : safeForm.phone,
     authType: curModifyItem.value === 'Phone' ? 'SMS' : curModifyItem.value,
-    captchaId: captchaInfo.captchaId,
+    purpose: curModifyItem.value === 'Email' ? 'ChangeEmail' : 'ChangePhone',
+    applicationId: dbUserInfo.userInfo?.loginApplication?.id,
+    captchaId: captchaInfo,
     captchaCode,
   });
 

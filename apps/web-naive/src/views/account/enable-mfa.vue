@@ -2,7 +2,7 @@
 import type { CountdownProps, StepsProps } from 'naive-ui';
 
 import { ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 
 import {
   NButton,
@@ -21,12 +21,13 @@ import {
 import { message } from '#/adapter/naive';
 import { enableMfaApi, enableMfaSetupApi } from '#/api/core/mfa';
 import VerifyUserPanel from '#/components/verify-user-panel.vue';
+import { useAuthStore } from '#/store';
 
 const currentRef = ref<number>(1);
 const currentStatus = ref<StepsProps['status']>('process');
 
 const route = useRoute();
-const router = useRouter();
+const authStore = useAuthStore();
 const mfaType = route.params?.mfaType;
 
 const totpUri = ref('Hello world');
@@ -175,8 +176,8 @@ const countRender: CountdownProps['render'] = (props: {
                 {{ recoveryCode }}
               </p>
             </template>
-            <p v-else>您已保存过救援代码，可从密码与安全页面查看并下载</p>
-            <NButton type="primary" block @click="router.go(-1)">
+            <p v-else>恢复代码仅生成时展示，请妥善保存此前生成的代码。</p>
+            <NButton type="primary" block @click="authStore.logout(false)">
               完成
             </NButton>
           </template>

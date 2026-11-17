@@ -43,17 +43,18 @@ const handleOnResend = async (captchaId: any, captchaCode: any, type: any) => {
   const vals = await registerRef.value.getFormApi()?.getValues();
   const { mfaEnableId } = await sendVerificationCodeApi({
     authType: type,
+    purpose: 'Register',
     applicationId: application.value.id,
     captchaId,
     captchaCode,
-    destination: vals[type.toLowerCase()],
+    destination: type === 'SMS' ? vals.phone : vals.email,
   });
 
   if (type === 'Email') {
     emailVerifyId.value = mfaEnableId;
   }
 
-  if (type === 'Phone') {
+  if (type === 'SMS') {
     phoneVerifyId.value = mfaEnableId;
   }
 };
@@ -264,6 +265,7 @@ async function handleSubmit(value: Recordable<any>, jumpCaptcha = false) {
   value.groupName = groupName.value;
   value.captchaId = captchaId.value;
   value.emailVerifyId = emailVerifyId.value;
+  value.phoneVerifyId = phoneVerifyId.value;
   await registerApi(value);
   message.success('注册成功');
   router.push({

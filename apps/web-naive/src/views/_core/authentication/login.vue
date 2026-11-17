@@ -266,7 +266,7 @@ const formSchema = computed((): VbenFormSchema[] => {
 });
 
 const getLoginType = () => {
-  if (oAuthParms?.response_type?.includes('code')) {
+  if (oAuthParms?.response_type) {
     return 'oauth';
   } else if (route.name === 'SAMLLogin') {
     return 'saml';
@@ -283,6 +283,7 @@ const handleOnResend = async (captchaId: any, captchaCode: any, type: any) => {
   type = dest.includes('@') ? 'Email' : 'SMS';
   const { mfaEnableId } = await sendVerificationCodeApi({
     authType: type,
+    purpose: 'Login',
     applicationId: application.value.id,
     captchaId,
     captchaCode,

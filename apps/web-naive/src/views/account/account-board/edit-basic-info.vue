@@ -55,6 +55,14 @@ interface UserBasicInfo {
   avatar?: string;
 }
 
+const handleBeforeUpload = (options: { file: UploadFileInfo }) => {
+  if ((options.file.file?.size ?? 0) > 1024 * 1024 * 2) {
+    message.error('头像大小不能超过2MB');
+    return false;
+  }
+  return true;
+};
+
 const handleChange = async (options: { fileList: UploadFileInfo[] }) => {
   const reader = new FileReader();
   reader.readAsDataURL(options.fileList[0]?.file as any);
@@ -98,13 +106,7 @@ const userinfo = defineModel<UserBasicInfo>('userInfo', { default: {} });
             v-model:file-list="avatarFileList"
             list-type="image-card"
             :default-upload="false"
-            @before-upload="(options: {file: UploadFileInfo}) => {
-              if ((options.file?.file?.size ?? 0) > 1024 * 1024 * 2) {
-                message.error('头像大小不能超过2MB');
-                return false;
-              }
-              return true;
-            }"
+            @before-upload="handleBeforeUpload"
             @change="handleChange"
           >
             上传头像
