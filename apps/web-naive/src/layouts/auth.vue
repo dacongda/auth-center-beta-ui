@@ -8,6 +8,7 @@ import { $t } from '#/locales';
 
 const appName = computed(() => preferences.app.name);
 const logo = computed(() => preferences.logo.source);
+const logoDark = computed(() => preferences.logo.sourceDark);
 const favicon = computed(() => preferences.logo.favicon);
 </script>
 
@@ -15,6 +16,7 @@ const favicon = computed(() => preferences.logo.favicon);
   <AuthPageLayout
     :app-name="appName"
     :logo="logo"
+    :logo-dark="logoDark"
     :favicon="favicon"
     :page-description="$t('authentication.pageDesc')"
     :page-title="$t('authentication.pageTitle')"

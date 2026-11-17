@@ -42,8 +42,6 @@ const id = route.params?.id;
 const curProvider = ref<any>();
 
 const providerFormValue: any = reactive({ value: { userInfoMap: {} } });
-const providerFormRef = ref();
-
 const valJsonStr = ref();
 
 onMounted(() => {
@@ -133,7 +131,7 @@ const getODICConfiguration = () => {
     <NGrid item-responsive cols="8" responsive="screen">
       <NGridItem span="8 m:6 l:6" offset="0 m:1 l:1">
         <NCard>
-          <NForm ref="providerFormRef" label-placement="left" label-width="150">
+          <NForm label-placement="left" label-width="150">
             <NGrid :cols="2" item-responsive responsive="screen">
               <NFormItemGi :span="2" label="提供商名">
                 <NInput v-model:value="providerFormValue.value.name" />

@@ -9,6 +9,7 @@
     "qrcodeLogin": "Qr Code Login",
     "register": "Register",
     "sendingCode": "SMS Code is sending...",
+    "profile": "Profile",
     "auth_confirm": "Auth confirm"
   },
   "dashboard": {

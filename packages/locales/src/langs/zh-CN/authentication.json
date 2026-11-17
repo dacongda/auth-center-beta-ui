@@ -57,5 +57,9 @@
   "nickname": "昵称",
   "nicknameTip": "请输入昵称",
   "verifyRequiredTip": "请先完成验证",
-  "welcomeBack": "欢迎回来"
+  "welcomeBack": "欢迎回来",
+  "weChat": "微信",
+  "qq": "QQ",
+  "gitHub": "GitHub",
+  "google": "Google"
 }

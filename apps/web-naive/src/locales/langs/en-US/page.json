@@ -10,7 +10,8 @@
     "login": "Login",
     "qrcodeLogin": "Qr Code Login",
     "register": "Register",
-    "sendingCode": "SMS Code is sending..."
+    "sendingCode": "SMS Code is sending...",
+    "profile": "Profile"
   },
   "dashboard": {
     "analytics": "Analytics",

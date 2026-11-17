@@ -16,9 +16,9 @@
     "logout": "注销",
     "qrcodeLogin": "二维码登录",
     "register": "注册",
-    "auth_confirm": "登陆确认"
+    "auth_confirm": "登陆确认",
+    "profile": "个人中心"
   },
-
   "dashboard": {
     "analytics": "分析页",
     "title": "概览",

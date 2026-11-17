@@ -102,7 +102,12 @@ const handleResend = async (captchaId: any, captchaCode: any) => {
         </NButton>
       </li>
     </template>
-    <li v-if="curType !== 'RecoveryCode' && mfaVerifyRequest?.avaliableMfa?.includes('RecoveryCode')">
+    <li
+      v-if="
+        curType !== 'RecoveryCode' &&
+        mfaVerifyRequest?.avaliableMfa?.includes('RecoveryCode')
+      "
+    >
       <NButton type="primary" text @click="curType = 'RecoveryCode'">
         使用救援代码
       </NButton>

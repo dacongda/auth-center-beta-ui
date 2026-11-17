@@ -157,8 +157,6 @@ const onReset = () => {
   appFormValue.value = JSON.parse(valJsonStr.value);
 };
 
-const appFormRef = ref();
-
 const handelCopy = (field: string) => {
   if (field === 'oidc link') {
     const val = `${window.location.origin}/.well-known/openid-configuration`;
@@ -319,7 +317,7 @@ const previewApplication = computed(() => {
     <NGrid item-responsive cols="8" responsive="screen">
       <NGridItem span="8 m:8 l:6" offset="0 m:0 l:1">
         <NCard>
-          <NForm ref="appFormRef" label-placement="left" label-width="150">
+          <NForm label-placement="left" label-width="150">
             <NTabs type="line" animated>
               <!-- Basic info -->
               <NTabPane name="basicSetting" tab="基础信息">

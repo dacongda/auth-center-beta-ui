@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { ToolbarType } from './types';
 
+import { computed } from 'vue';
+
 import { preferences, usePreferences } from '@vben/preferences';
 
 import { Copyright } from '../basic/copyright';
@@ -10,6 +12,7 @@ import Toolbar from './toolbar.vue';
 interface Props {
   appName?: string;
   logo?: string;
+  logoDark?: string;
   favicon?: string;
   pageTitle?: string;
   pageDescription?: string;
@@ -20,10 +23,11 @@ interface Props {
   clickLogo?: () => void;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   appName: '',
   copyright: false,
   logo: '',
+  logoDark: '',
   favicon: '',
   pageDescription: '',
   pageTitle: '',
@@ -35,6 +39,21 @@ withDefaults(defineProps<Props>(), {
 
 const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
   usePreferences();
+
+/**
+ * @zh_CN 根据主题选择合适的 logo，未提供暗色 logo 时回退到默认 logo
+ */
+const logoSrc = computed(() => {
+  if (isDark.value && props.logoDark) {
+    return props.logoDark;
+  }
+  return props.logo;
+});
+
+/**
+ * @zh_CN 优先使用一比一图标作为展示图，没有时回退到 logo
+ */
+const imageSrc = computed(() => props.favicon || logoSrc.value);
 </script>
 
 <template>
@@ -56,7 +75,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       <AuthenticationFormView
         v-if="authPanelLeft"
         :style="preferences.app.authPanelStyle ?? ''"
-        transition-name="slide-left"
+        data-side="left"
       >
         <template v-if="copyright" #copyright>
           <slot name="copyright">
@@ -71,7 +90,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       <slot name="logo">
         <!-- 头部 Logo 和应用名称 -->
         <div
-          v-if="logo || appName"
+          v-if="imageSrc || appName"
           class="absolute left-0 top-0 z-10 flex flex-1"
           @click="clickLogo"
         >
@@ -79,9 +98,10 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
             class="text-foreground lg:text-foreground ml-4 mt-4 flex flex-1 items-center sm:left-6 sm:top-6"
           >
             <img
-              v-if="favicon"
+              v-if="imageSrc"
+              :key="imageSrc"
               :alt="appName"
-              :src="favicon"
+              :src="imageSrc"
               class="mr-2"
               width="42"
             />
@@ -96,7 +116,14 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       <div v-if="!authPanelCenter" class="relative hidden w-0 flex-1 lg:block">
         <div class="absolute inset-0 h-full w-full">
           <div class="absolute left-0 top-0 size-full"></div>
-          <div class="flex-col-center -enter-x mr-20 h-full">
+          <div
+            :key="authPanelLeft ? 'left' : authPanelRight ? 'right' : 'center'"
+            class="flex-col-center mr-20 h-full"
+            :class="{
+              'enter-x': authPanelLeft,
+              '-enter-x': authPanelRight,
+            }"
+          >
             <template
               v-if="
                 sloganImage && preferences.app.authPageLogoRule !== 'top-only'
@@ -108,10 +135,10 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
                 class="animate-float h-64 w-2/5"
               />
             </template>
-            <!-- <SloganIcon v-else :alt="appName" class="animate-float h-64 w-2/5" /> -->
             <img
               v-if="preferences.app.authPageLogoRule !== 'top-only'"
-              :src="favicon"
+              :key="imageSrc"
+              :src="imageSrc"
               :alt="appName"
               class="h-32 w-2/5"
             />
@@ -144,6 +171,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       <AuthenticationFormView
         v-if="authPanelRight"
         class="min-h-full w-[34%] flex-1"
+        data-side="right"
       >
         <template v-if="copyright" #copyright>
           <slot name="copyright">
